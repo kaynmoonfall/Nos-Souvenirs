@@ -1,0 +1,585 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Nos Souvenirs — Vision Board</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1:#ffe5ec;
+    --bg2:#fad2e1;
+    --card:#f8bbd0;
+    /* Couleur gris foncé pour le texte */
+    --muted:#4b4453; 
+    --accent:#ff8fab;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial}
+
+  html,body{
+    height:100%;
+    margin:0;
+    /* Votre image de fond (sans voile rose transparent) */
+    background: url("fond.png") no-repeat center center fixed; 
+    background-size: cover;
+    color:#333;
+    position:relative;
+    background-color: var(--bg1);
+  }
+
+  .wrap{max-width:1400px;margin:28px auto;padding:20px}
+
+  header{display:flex;gap:18px;align-items:center;justify-content:space-between;margin-bottom:24px;}
+  .brand{display:flex;gap:14px;align-items:center}
+  .logo{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#f48fb1);
+    display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,0.2);}
+  h1{font-size:24px;margin:0;color:var(--muted);} 
+  .subtitle{font-size:14px;color:#6d6175;margin-top:2px} 
+  .controls{display:flex;gap:10px;align-items:center}
+  .btn{background:rgba(255,255,255,0.6);border:1px solid rgba(0,0,0,0.06);padding:8px 14px;border-radius:10px;
+    color:var(--muted); 
+    cursor:pointer;font-weight:600;font-size:14px;transition:all .18s ease;}
+  .btn:hover{transform:translateY(-2px);background:rgba(255,255,255,0.8)}
+  .btn.active{background:var(--accent);color:#fff}
+
+  .search{background:rgba(255,255,255,0.8);border-radius:12px;padding:8px 12px;display:flex;gap:8px;align-items:center;
+    border:1px solid rgba(0,0,0,0.05);}
+  .search input{background:transparent;border:0;color:var(--muted);outline:none;width:240px;font-size:14px} 
+
+  /* === Section Date plein écran === */
+  .dateSection{width:100%;padding:20px;}
+  .dateSection h2{font-size:36px;margin:20px 0;color:var(--muted);text-align:center} 
+  .monthsRow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-bottom:28px;position:relative;flex:1 1 100%}
+  .monthBtn{padding:14px 20px;border-radius:10px;background:#fff;font-size:16px;color:var(--muted); 
+    border:1px solid rgba(0,0,0,0.05);cursor:pointer;transition:0.2s;position:relative;z-index:2}
+  .monthBtn:hover{background:var(--accent);color:#fff;transform:scale(1.05)}
+  .monthBtn.active{background:var(--accent);color:#fff}
+  .monthPhotos{flex-basis:100%;margin-top:12px;display:none}
+  .monthPhotos.active{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  .photoCard{background:var(--card);border-radius:14px;overflow:hidden;width:260px;height:200px;display:flex;
+    align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,0.15);transition:transform 0.2s ease, box-shadow 0.2s ease;}
+  .photoCard img{width:100%;height:100%;object-fit:cover;}
+  .photoCard:hover{transform:scale(1.05);box-shadow:0 10px 25px rgba(0,0,0,0.3)}
+
+  /* === Section Alphabet plein écran === */
+  .alphaShowcase{
+    display:grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); 
+    grid-auto-rows: 30px;
+    gap:24px;
+    padding:20px;
+  }
+
+  .flip-card{
+    width:100%;
+    perspective:1000px;
+    cursor:pointer;
+  }
+  .flip-inner{
+    position:relative;
+    width:100%;
+    /* Vitesse de transition ajustée à 0.8s (entre 1.2s et 0.6s) pour un flip plus fluide */
+    transition:transform 0.8s ease; 
+    transform-style:preserve-3d;
+    height:100%;
+    transition: transform 0.8s ease, box-shadow 0.2s ease;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+
+  /* CORRECTION : L'effet de zoom/ombre ne s'applique que si la carte n'est PAS flippée */
+  .flip-card:not(.flipped):hover .flip-inner {
+      transform: translateY(-2px) scale(1.05); /* Zoom et léger mouvement vers le haut pour l'effet de "pop" */
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+  }
+  
+  /* Contenu Média */
+  .flip-content{
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+    position: absolute; top: 0; left: 0;
+    overflow: hidden; 
+  }
+
+  .flip-content img, .flip-content video{
+    width:100%; height:100%; object-fit: cover;
+  }
+
+  .flip-front, .flip-back{
+    position:absolute;width:100%;height:100%;backface-visibility:hidden;
+    background:var(--card);border-radius:14px;
+    box-shadow:0 6px 15px rgba(0,0,0,0.15);
+    display:flex;flex-direction:column;justify-content:center;align-items:center;
+    padding:20px;
+    /* Règle de transition retirée ici pour éviter les conflits avec le flip */
+  }
+  .flip-front{
+    color:#fff;
+    font-weight:900;
+    display:flex;
+    flex-direction:column;
+    justify-content:space-between;
+    align-items:center;
+    background:var(--card);
+  }
+
+  /* Style pour l'overlay de texte si image/video présente */
+  .has-media .flip-front {
+    background: transparent; 
+    justify-content: flex-end; 
+    padding: 0;
+  }
+
+  .letter{
+    font-size:48px;
+    margin-top:20px;
+  }
+  
+  /* Mise en place du bandeau à position absolue, collé en bas et à 100% de largeur */
+  .label{
+    font-size:16px;
+    color:#fff; 
+    font-weight:600; 
+    text-align: center;
+    z-index: 10;
+    padding: 8px 10px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%; 
+  }
+  
+  /* Style du bandeau rose semi-transparent pour les cartes avec media */
+  .has-media .label {
+      background-color: rgba(255, 192, 203, 0.25); 
+      color: #fff; 
+      text-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
+  }
+  
+  /* Pour les cartes sans media */
+  .flip-front:not(.has-media) {
+    padding: 20px; 
+  }
+  .flip-front:not(.has-media) .letter,
+  .flip-front:not(.has-media) .label {
+    color: var(--muted); 
+    text-shadow: none;
+  }
+
+
+  .flip-back{
+    transform:rotateY(180deg);
+    background:#f48fb1;
+    color:#fff;
+    font-size:18px;
+    font-style:italic;
+    text-align:center;
+  }
+  .flip-back::before{content:"“";}
+  .flip-back::after{content:"”";}
+
+  /* tailles horizontales */
+  .small{grid-row: span 4;}   
+  .medium{grid-row: span 5;}  
+  .big{grid-row: span 6;}     
+  .tall{grid-row: span 7;}    
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">❤️</div>
+        <div>
+          <h1>Souvenirs d'A&V</h1>
+          <div class="subtitle">Alphabet & dates</div>
+        </div>
+      </div>
+      <div class="controls">
+        <div class="search">🔎 <input id="q" placeholder="Rechercher..."></div>
+        <div class="btn active" id="viewDateBtn">📅 Par date</div>
+        <div class="btn" id="viewAlphaBtn">🔤 Alphabet date</div>
+      </div>
+    </header>
+
+    <section id="datePanel" class="dateSection">
+      <h2>2024</h2>
+      <div class="monthsRow" id="months2024"></div>
+      <h2>2025</h2>
+      <div class="monthsRow" id="months2025"></div>
+    </section>
+
+    <section id="alphaPanel" style="display:none">
+      <h2 style="text-align:center;color:var(--muted);margin:20px 0">Alphabet date</h2>
+      <div class="alphaShowcase" id="alphaShowcase">
+        
+        <div class="flip-card big" id="alphaA">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="A.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">A - Aquarium</div>
+            </div>
+            <div class="flip-back">Je m'en rappelle encore de nos yeux émerveillé devant ces petits poissons</div>
+          </div>
+        </div>
+
+        <div class="flip-card medium" id="alphaB">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="B.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">B - Bateau</div>
+            </div>
+            <div class="flip-back">On était si heureux sur ce bateau, revoir nos sourires rechauffe mon coeur</div>
+          </div>
+        </div>
+
+        <div class="flip-card small" id="alphaC">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="C.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">C - Cinéma</div>
+            </div>
+            <div class="flip-back">Notre premier ciné ensemble : au final on a pas vu le film 👀</div>
+          </div>
+        </div>
+
+        <div class="flip-card tall" id="alphaD">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">D</div>
+              <div class="label">D - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card big" id="alphaE">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="E.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">E - Eiffel Tour</div>
+            </div>
+            <div class="flip-back">Nos yeux étaient illuminé par ces lumières de la Tour Eiffel, c'était un moment magique</div>
+          </div>
+        </div>    
+
+        <div class="flip-card small" id="alphaF">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">F</div>
+              <div class="label">F - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card medium" id="alphaG">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="G.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">G - Grande roue</div>
+            </div>
+            <div class="flip-back">T'avais peur d'être à une si grande autour que tu t'accrochais à moi, c'était beau je veux revivre ces moments</div>
+          </div>
+        </div>
+        
+        <div class="flip-card tall" id="alphaH">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">H</div>
+              <div class="label">H - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card big" id="alphaI">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <img src="I.jpeg" alt="Photo I">
+              </div>
+              <div class="label">I - Ice skating</div>
+            </div>
+            <div class="flip-back">Malgré mes nombreuse chutes, tu m'as tendu la main et m'a relevé pour m'apprendre à bien patiner hihi</div>
+          </div>
+        </div>
+
+        <div class="flip-card medium" id="alphaJ">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">J</div>
+              <div class="label">J - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card small" id="alphaK">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">K</div>
+              <div class="label">K - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card tall" id="alphaL">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <img src="L.jpeg" alt="Photo L">
+              </div>
+              <div class="label">L - Lego</div>
+            </div>
+            <div class="flip-back">On avait toujours revé d'avoir ces portes-clé Lego, on les a eu yeahh</div>
+          </div>
+        </div>
+
+        <div class="flip-card big" id="alphaM">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="M.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">M - Marché de noël</div>
+            </div>
+            <div class="flip-back">Notre premier marché de noël ensemble. Je me rappelle des découvertes, des rire, des joies de ce jours. C'était un chouette jour</div>
+          </div>
+        </div>
+
+        <div class="flip-card medium" id="alphaN">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <img src="N.jpeg" alt="Photo N">
+              </div>
+              <div class="label">N - Night outside talk</div>
+            </div>
+            <div class="flip-back">Posé sur le banc derriere chez toi, on a parlé, ris, dansé... J'attend le prochain hiver pour refaire tout ça avec toi</div>
+          </div>
+        </div>
+
+        <div class="flip-card small" id="alphaO">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">O</div>
+              <div class="label">O - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card tall" id="alphaP">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <img src="P.jpeg" alt="Photo P">
+              </div>
+              <div class="label">P - Pic-Nic</div>
+            </div>
+            <div class="flip-back">Premier pic-nic hihi chacun a ramené diverses choses, c'était un moment doux quand tout les deux étions posé à l'herbe ce jour ensoleillé</div>
+          </div>
+        </div>
+
+        <div class="flip-card big" id="alphaQ">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">Q</div>
+              <div class="label">Q - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card medium" id="alphaR">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">R</div>
+              <div class="label">R - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card small" id="alphaS">
+          <div class="flip-inner">
+            <div class="flip-front has-media">
+              <div class="flip-content">
+                <video src="S.mp4" autoplay loop muted playsinline></video>
+              </div>
+              <div class="label">S - Singing</div>
+            </div>
+            <div class="flip-back">Ce jour où j'ai ouvert mon pc et qu'on a commencé a chanter toutes nos chansons préféré.. J'ai kifféééé</div>
+          </div>
+        </div>
+
+        <div class="flip-card tall" id="alphaT">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">T</div>
+              <div class="label">T - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+        <div class="flip-card big" id="alphaU">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">U</div>
+              <div class="label">U - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card medium" id="alphaV">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">V</div>
+              <div class="label">V - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card small" id="alphaW">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">W</div>
+              <div class="label">W - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card tall" id="alphaX">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">X</div>
+              <div class="label">X - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card big" id="alphaY">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">Y</div>
+              <div class="label">Y - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+        
+        <div class="flip-card medium" id="alphaZ">
+          <div class="flip-inner">
+            <div class="flip-front">
+              <div class="letter">Z</div>
+              <div class="label">Z - Exemple - description</div>
+            </div>
+            <div class="flip-back">Ton petit message ici...</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+<script>
+const memories = [
+  {id:1, title:"Anniversaire Paris", date:"2025-02-14", image:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80"},
+  {id:2, title:"Voyage Maroc", date:"2024-12-02", image:"https://images.unsplash.com/photo-1504198453319-5ce911bafcde?q=80"},
+  {id:3, title:"Cinéma ensemble", date:"2024-02-15", image:"https://images.unsplash.com/photo-1519681393784-d120267933ba?q=80"},
+  {id:4, title:"Balade dune", date:"2024-08-20", image:"https://images.unsplash.com/photo-1470770841072-f978cf4d019e?q=80"}
+];
+
+const datePanel=document.getElementById('datePanel');
+const alphaPanel=document.getElementById('alphaPanel');
+const viewDateBtn=document.getElementById('viewDateBtn');
+const viewAlphaBtn=document.getElementById('viewAlphaBtn');
+const alphaShowcase=document.getElementById('alphaShowcase');
+
+// Fonction pour gérer le flip de la carte
+function setupAlphaFlips() {
+    document.querySelectorAll('.flip-card').forEach(card => {
+        // S'assure que l'événement n'est pas attaché deux fois
+        if (!card.hasAttribute('data-flip-init')) {
+            card.onclick = () => card.classList.toggle('flipped');
+            card.setAttribute('data-flip-init', 'true');
+        }
+    });
+}
+
+function buildMonths(){
+  const months=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  const container2024=document.getElementById('months2024');
+  const container2025=document.getElementById('months2025');
+  months.forEach((m,i)=>{
+    let b=document.createElement('button');
+    b.className='monthBtn';
+    b.textContent=m+" 2024";
+    const photos=document.createElement('div');
+    photos.className='monthPhotos';
+    b.onclick=(e)=>{
+      document.querySelectorAll('.monthBtn').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.monthPhotos').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');photos.classList.add('active');
+      showMemories(`2024-${String(i+1).padStart(2,'0')}`,photos);
+    };
+    container2024.appendChild(b);
+    container2024.appendChild(photos);
+
+    let c=document.createElement('button');
+    c.className='monthBtn';
+    c.textContent=m+" 2025";
+    const photos2=document.createElement('div');
+    photos2.className='monthPhotos';
+    c.onclick=(e)=>{
+      document.querySelectorAll('.monthBtn').forEach(x=>x.classList.remove('active'));
+      document.querySelectorAll('.monthPhotos').forEach(x=>x.classList.remove('active'));
+      c.classList.add('active');photos2.classList.add('active');
+      showMemories(`2025-${String(i+1).padStart(2,'0')}`,photos2);
+    };
+    container2025.appendChild(c);
+    container2025.appendChild(photos2);
+  });
+}
+
+function showMemories(ym, container){
+  const items=memories.filter(it=>it.date.slice(0,7)===ym);
+  container.innerHTML=items.map(it=>`
+    <div class="photoCard"><img src="${it.image}" alt="${it.title}" title="${it.title}"></div>
+  `).join('');
+}
+
+
+viewDateBtn.onclick=()=>{
+  viewDateBtn.classList.add('active');viewAlphaBtn.classList.remove('active');
+  datePanel.style.display='block';alphaPanel.style.display='none';
+}
+viewAlphaBtn.onclick=()=>{
+  viewAlphaBtn.classList.add('active');viewDateBtn.classList.remove('active');
+  datePanel.style.display='none';alphaPanel.style.display='block';
+}
+
+(function init(){
+  buildMonths();
+  setupAlphaFlips();
+})();
+</script>
+</body>
+</html>
